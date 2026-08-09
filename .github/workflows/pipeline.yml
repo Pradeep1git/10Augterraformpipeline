@@ -1,20 +1,72 @@
-name: Terraform Pipeline
+name: Terraform
 
 on:
   push:
     branches:
+      - "feature/**"
+
+  pull_request:
+    branches:
       - main
 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  terraform:
+  terraform-ci:
+    name: Terraform Scan & Plan
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: Parent_Modules/DEV
+
     steps:
-      - name: Checkout code
+
+      # 1. Checkout source code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Install Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # 3. Check Terraform version
+      - name: Terraform Version
+        run: terraform version
+
+      # 4. Initialize Terraform
+      # Required before validate/plan
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -backend=false
+
+      # ============================
+      # SCAN / VALIDATION STAGE
+      # ============================
+
+      # 5. Terraform formatting check
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      # 6. Terraform configuration validation
+      - name: Terraform Validate
+        run: terraform validate
+
+      # ============================
+      # AZURE AUTHENTICATION
+      # ============================
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_pradeep_devops }}
+
+      # ============================
+      # PLAN STAGE
+      # ============================
 
       - name: Terraform Plan
         run: terraform plan
+
