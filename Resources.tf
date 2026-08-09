@@ -4,7 +4,8 @@ resource "azurerm_resource_group" "RG1" {
 }
 
 resource "azurerm_storage_account" "RGstorage" {
-  name                     = "storagekamal"
+depends_on = [azurerm_resource_group.RG1]
+  name                     = "storagekamalddfrgthh"
   location                 = "central india"
   resource_group_name      = "Rgindia123"
   account_tier             = "Standard"
